@@ -1,0 +1,36 @@
+/* Uygulama içinde üretilen örnek sesler; kayıt kullanılmaz. */
+const Ses=(()=>{
+const m=n=>440*2**((n-69)/12),ko=(b,k)=>b*2**(k/53);
+const buf=(x,a)=>{const b=x.createBuffer(1,a.length,x.sampleRate);b.getChannelData(0).set(a);return b};
+const src=(x,o,b,t,v,rate=1,dur)=>{const s=x.createBufferSource(),g=x.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;if(dur){g.gain.setValueAtTime(v,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.08)}s.connect(g).connect(o);s.start(t)};
+/* çekilen tel */
+const tel=(x,o,f,t,d,v=.5,br=.5,sn=.996)=>{const r=x.sampleRate,N=Math.max(2,Math.floor(r/f-.5)),L=Math.floor(r*Math.min(3.2,d+1)),a=new Float32Array(L);let p=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;p=p*(1-br)+w*br;a[i]=p}
+ let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(a[i]));for(let i=0;i<N;i++)a[i]/=mx;for(let i=N+1;i<L;i++)a[i]=sn*.5*(a[i-N]+a[i-N-1]);src(x,o,buf(x,a),t,v,f*(N+.5)/r,d)};
+const TB={};
+const tus=(x,o,f,t,d,v=.4)=>{const r=x.sampleRate,A=TB[f+'/'+r]??=(()=>{const L=Math.floor(r*1.7),a=new Float32Array(L);for(let h=1;h<6;h++){const F=f*h*Math.sqrt(1+.0004*h*h);if(F>r/2.2)break;const k=2*Math.cos(6.28318*F/r),w=Math.exp(-(1.1+h*.75)*(f/300)**.35/r);let p=0,q=Math.sin(6.28318*F/r),e=1/h**1.5;for(let i=0;i<L;i++){a[i]+=e*q*Math.min(1,i/r*260);const n=k*q-p;p=q;q=n;e*=w}}return a})();src(x,o,buf(x,A),t,v*.62,1,Math.min(1.5,d+.5))};
+const surekli=(x,o,f,t,d,v,tip,lp,atk,vib,nef)=>{const q=x.createOscillator(),g=x.createGain(),l=x.createBiquadFilter(),w=x.createOscillator(),wg=x.createGain();q.type=tip;q.frequency.value=f;l.type='lowpass';l.frequency.value=lp;w.frequency.value=5.2;wg.gain.setValueAtTime(0,t);wg.gain.linearRampToValueAtTime(f*vib,t+Math.min(d,.6));w.connect(wg).connect(q.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+atk);g.gain.setValueAtTime(v,t+Math.max(atk,d-.08));g.gain.linearRampToValueAtTime(0,t+d+.1);q.connect(l).connect(g).connect(o);q.start(t);w.start(t);q.stop(t+d+.2);w.stop(t+d+.2);
+ if(nef){const r=x.sampleRate,a=new Float32Array(Math.floor(r*(d+.2)));for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=x.createBufferSource(),b=x.createBiquadFilter(),h=x.createGain();s.buffer=buf(x,a);b.type='bandpass';b.frequency.value=f*2;b.Q.value=1.4;h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(nef,t+.05);h.gain.linearRampToValueAtTime(nef*.45,t+.25);h.gain.linearRampToValueAtTime(0,t+d+.1);s.connect(b).connect(h).connect(o);s.start(t)}};
+const ney=(x,o,f,t,d)=>{surekli(x,o,f,t,d,.3,'sine',4000,.13,.007,.1);surekli(x,o,f*2,t,d,.07,'sine',5000,.16,.007,0);surekli(x,o,f*3,t,d,.035,'sine',6000,.18,.007,0)};
+const yay=(x,o,f,t,d)=>surekli(x,o,f,t,d,.16,'sawtooth',Math.min(4200,f*6),.1,.006,.012);
+const vur=(x,o,f0,f1,t,d,v,gur)=>{const r=x.sampleRate,L=Math.floor(r*d),a=new Float32Array(L);let ph=0;for(let i=0;i<L;i++){const s=i/r,k=Math.exp(-s*14);ph+=6.28318*(f1+(f0-f1)*k)/r;a[i]=Math.sin(ph)*Math.exp(-s*5/d)+gur*(Math.random()*2-1)*Math.exp(-s*16/d)}src(x,o,buf(x,a),t,v)};
+const S={
+baglama(x,o,t){const b=220,A=[[0,1],[8,.5],[13,.5],[22,1],[22,.5],[13,.5],[22,.5],[31,.5],[39,1],[31,.5],[22,.5],[31,.5],[22,.5],[13,.5],[8,.5],[13,1],[8,.5],[0,.5],[8,.5],[13,.5],[8,1],[0,2]];let u=t;for(const [k,d] of A){const D=d*.42;tel(x,o,ko(b,k),u,D,.42,.9,.994);if(d>=1)tel(x,o,ko(b,k),u+D/2,D/2,.24,.9,.994);u+=D}for(let i=0;i<14;i++)tel(x,o,110,t+i*.84*.9,.8,.17,.6,.995);return u-t+1},
+ud(x,o,t){const b=146.83,A=[[22,1],[17,.5],[5,.5],[0,1.5],[5,.5],[17,.5],[22,1],[31,.5],[39,.5],[31,.5],[22,.5],[17,1],[22,.5],[17,.5],[5,1],[0,2.5]];tel(x,o,b/2,t,2,.35,.25);let u=t;for(const [k,d] of A){const D=d*.5;tel(x,o,ko(b,k),u,D,.55,.28,.995);u+=D}tel(x,o,b/2,u-1.2,2,.35,.25);return u-t+1},
+ney(x,o,t){const b=293.66,A=[[0,2],[8,.7],[13,.7],[22,2],[31,.6],[22,.6],[13,1.2],[8,1],[13,.5],[8,.5],[0,2.6]];let u=t;for(const [k,d] of A){ney(x,o,ko(b,k),u,d*.62);u+=d*.64}return u-t+.4},
+keman(x,o,t){let u=t;for(const [n,d] of [[62,1],[66,.5],[69,.5],[74,1.5],[73,.5],[71,.5],[69,.5],[67,1],[66,.5],[64,.5],[62,2]]){yay(x,o,m(n),u,d*.55);u+=d*.56}return u-t+.4},
+piyano(x,o,t){[.14,.62].forEach((v,j)=>[[48,60,64,67],[45,57,60,64],[43,55,59,65],[48,55,60,64]].forEach((C,i)=>C.forEach((n,q)=>tus(x,o,m(n),t+j*4.2+i*1+q*.02,.9,v))));return 9},
+cembe(x,o,t){const B=(u,v=.9)=>vur(x,o,120,68,u,.5,v,.1),T=(u,v=.55)=>vur(x,o,260,215,u,.22,v,.2),K=(u,v=.5)=>vur(x,o,620,480,u,.12,v,1.1),e=.155;for(let r=0;r<5;r++){const q=t+r*8*e;[0,3].forEach(i=>B(q+i*e));[2,6,7].forEach(i=>T(q+i*e));[1,4].forEach(i=>K(q+i*e,i===4?.6:.35))}K(t+40*e,.7);B(t+40*e);return 41*e+.6},
+sitar(x,o,t){const b=138.59;for(let i=0;i<6;i++){tel(x,o,b,t+i*1.5,1.6,.2,.9,.998);tel(x,o,b*1.5,t+.2+i*1.5,1.4,.13,.9,.998)}let u=t+.8;for(const [n,d] of [[0,1],[1,.5],[4,1],[5,.5],[7,1.5],[8,.5],[7,.5],[5,.5],[4,1],[1,1],[0,2]]){tel(x,o,b*2*2**(n/12),u,d*.7,.36,1,.9985);tel(x,o,b*4*2**(n/12),u+.03,d*.6,.07,1,.998);u+=d*.72}return u-t+1},
+bach(x,o,t){let i=0;for(const C of [[60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],[60,64,67,72,76]])for(let r=0;r<2;r++)for(const j of [0,1,2,3,4,2,3,4]){tus(x,o,m(C[j]),t+i*.19,j<2?.9:.3,.36);i++}tus(x,o,m(60),t+i*.19,1.5,.4);return i*.19+2},
+mozart(x,o,t){const A=[60,60,67,67,69,69,67,0,65,65,64,64,62,62,60,0],B=[48,0,52,0,53,0,52,0,50,0,48,0,55,0,48,0];A.forEach((n,i)=>{n&&tus(x,o,m(n+12),t+i*.4,i%8===6?.7:.34,.36);B[i]&&tus(x,o,m(B[i]),t+i*.4,.6,.22)});return 7},
+beethoven(x,o,t){let u=t;const A=[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1]];for(const e of [[[64,1.5],[62,.5],[62,2]],[[62,1.5],[60,.5],[60,2]]])for(const [n,d] of [...A,...e]){tus(x,o,m(n),u,d*.36,.4);tus(x,o,m(n-12),u,d*.36,.16);u+=d*.4}return u-t+.8},
+makam(x,o,t){let u=t;for(const M of [[0,9,17,22,31,40,48,53],[0,8,13,22,31,35,44,53],[0,5,17,22,31,39,44,53]]){for(const k of [...M,...M.slice(0,-1).reverse()]){tel(x,o,ko(220,k),u,.3,.5,.4,.995);u+=.24}u+=.8}return u-t},
+caz(x,o,t){const s=i=>t+Math.floor(i/2)*.5+(i%2?.335:0);[[72,0],[75,1],[77,2],[78,3],[79,4],[82,6],[79,7],[78,8],[77,9],[75,10],[72,12],[70,13],[72,14]].forEach(([n,i])=>surekli(x,o,m(n-5),s(i),i===14?1:.24,.13,'square',1500,.03,.008,.03));[36,40,43,45,46,45,43,40,36].forEach((n,i)=>tel(x,o,m(n+7),t+i*.5,.45,.5,.16,.99));for(let i=0;i<16;i++)(i%4!==1)&&vur(x,o,7000,6000,s(i),.06,.05,2);return 5.4},
+flamenko(x,o,t){[[45,52,57,60,64],[43,50,55,59,62],[41,48,53,57,60],[40,47,52,56,59]].forEach((C,i)=>{C.forEach((n,q)=>tel(x,o,m(n),t+i*1.2+q*.03,.9,.3,.8,.993));[...C].reverse().forEach((n,q)=>tel(x,o,m(n),t+i*1.2+.45+q*.12,.3,.28,.8,.993))});tel(x,o,m(40),t+4.8,1.6,.4,.7);for(let i=0;i<16;i++)[0,3,2].includes(i%4)&&vur(x,o,1500,1300,t+i*.3,.07,i%4?.12:.24,1.6);return 6.6}
+};
+let X,G,T;
+const dur=()=>{clearTimeout(T);if(G){const g=G,b=X.currentTime;g.gain.cancelScheduledValues(b);g.gain.setValueAtTime(g.gain.value,b);g.gain.linearRampToValueAtTime(0,b+.08);setTimeout(()=>g.disconnect(),150);G=null}};
+const kur=(x)=>{const g=x.createGain(),c=x.createDynamicsCompressor();g.gain.value=.8;g.connect(c).connect(x.destination);return g};
+return{S,kur,dur,cal(k,bit){dur();X??=new (window.AudioContext||window.webkitAudioContext)();X.resume();G=kur(X);const s=S[k](X,G,X.currentTime+.08);T=setTimeout(()=>{G=null;bit()},s*1000+200)}};
+})();

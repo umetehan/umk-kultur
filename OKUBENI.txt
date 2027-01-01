@@ -1,0 +1,9 @@
+UMK - GitHub Pages kurulumu
+1. GitHub'da yeni, herkese açık bir depo aç (örneğin: umk).
+2. "Add file > Upload files" ile bu klasörün İÇİNDEKİ her şeyi (img klasörü dahil) yükle ve "Commit changes" de. Telefon klasör yükleyemeyebilir; bilgisayardan sürükleyip bırakmak en kolayıdır.
+   GitHub tek seferde en çok 100 dosya kabul eder: önce ana dosyaları, sonra img içindekileri parça parça yükle ve klasör yapısını koru.
+3. Settings > Pages > Branch: main, klasör: / (root) > Save.
+4. Birkaç dakika sonra adres hazır olur: https://KULLANICIADIN.github.io/umk/
+5. Telefonda aç, tarayıcı menüsünden "Ana ekrana ekle" de. İlk açılıştan sonra internetsiz de çalışır.
+
+Created by Ufuk Metehan Kurucu 2026
